@@ -1,0 +1,83 @@
+# =====================================================================
+# HYDRO RAIN GUARD AI — Render blueprint
+#
+# IMPORTANT: Render does not offer managed MySQL. Provision a compatible
+# external MySQL (Aiven, Clever Cloud, Railway, etc.) and set DB_* below.
+# See docs/DEPLOYMENT_GUIDE.md for the full procedure.
+#
+# Secrets use `sync: false` — Render prompts for them at blueprint creation
+# and they are never stored in this repository. Set INTERNAL_API_KEY to the
+# SAME value on both services.
+# =====================================================================
+services:
+  - type: web
+    name: hydro-rain-guard-web
+    runtime: docker
+    dockerfilePath: ./backend-java/Dockerfile
+    dockerContext: ./backend-java
+    plan: starter
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_USE_SSL
+        value: "true"
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: REMEMBER_ME_KEY
+        generateValue: true
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: hydro-rain-guard-ai
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: REPORT_STORAGE_DIR
+        value: /app/data/reports
+      - key: DOCUMENT_STORAGE_DIR
+        value: /app/data/documents
+      - key: THYMELEAF_CACHE
+        value: "true"
+
+  - type: web
+    name: hydro-rain-guard-ai
+    runtime: docker
+    dockerfilePath: ./ai-service/Dockerfile
+    dockerContext: ./ai-service
+    plan: starter
+    healthCheckPath: /health
+    disk:
+      name: chroma-data
+      mountPath: /app/data/chroma
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: INTERNAL_API_KEY
+        sync: false
+      - key: JAVA_BACKEND_URL
+        fromService:
+          type: web
+          name: hydro-rain-guard-web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: LLM_PROVIDER
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: EMBEDDING_PROVIDER
+        sync: false
+      - key: CHROMA_PERSIST_DIR
+        value: /app/data/chroma
+      - key: ENVIRONMENT
+        value: production

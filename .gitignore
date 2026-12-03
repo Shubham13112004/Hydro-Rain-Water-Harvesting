@@ -1,0 +1,47 @@
+# --- Secrets & local environment ---
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# --- Java / Maven ---
+backend-java/target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+
+# --- Python ---
+ai-service/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Runtime data (never commit user data or generated artifacts) ---
+# Root-level runtime data only; the bundled public-domain climatology in
+# ai-service/data/ IS committed (it is a versioned data asset).
+/data/
+ai-service/data/chroma/
+ai-service/data/uploads/
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Node (tooling only) ---
+node_modules/
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log
+logs/
