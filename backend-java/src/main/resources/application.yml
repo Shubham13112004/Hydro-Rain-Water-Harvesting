@@ -1,0 +1,64 @@
+# =====================================================================
+# HYDRO RAIN GUARD AI — Spring Boot configuration
+# Every secret comes from the environment. Nothing sensitive is committed.
+# =====================================================================
+server:
+  port: ${PORT:8080}
+  error:
+    whitelabel:
+      enabled: false
+
+spring:
+  application:
+    name: hydro-rain-guard
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:hydro_rain_guard}?useSSL=${DB_USE_SSL:false}&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
+    username: ${DB_USER:hydro}
+    password: ${DB_PASSWORD:hydro}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration/mysql
+    baseline-on-migrate: false
+  thymeleaf:
+    cache: ${THYMELEAF_CACHE:true}
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 20MB
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# ---------------------------------------------------------------------
+# Application settings (custom)
+# ---------------------------------------------------------------------
+app:
+  ai-service:
+    base-url: ${AI_SERVICE_URL:http://localhost:8000}
+    internal-key: ${INTERNAL_API_KEY:dev-internal-key-change-me}
+    timeout-seconds: ${AI_SERVICE_TIMEOUT:60}
+  reports:
+    storage-dir: ${REPORT_STORAGE_DIR:./data/reports}
+  documents:
+    storage-dir: ${DOCUMENT_STORAGE_DIR:./data/documents}
+  rate-limit:
+    ai-requests-per-minute: ${AI_RATE_LIMIT_PER_MIN:20}
+  security:
+    remember-me-key: ${REMEMBER_ME_KEY:dev-remember-me-change-me}
+
+logging:
+  level:
+    com.hydrorainguard: INFO
+    org.springframework.security: WARN

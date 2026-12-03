@@ -1,0 +1,66 @@
+# =====================================================================
+# HYDRO RAIN GUARD AI — full local stack with one command:
+#   docker compose up --build
+# MySQL 8 + Spring Boot + FastAPI. Secrets come from .env (see .env.example).
+# =====================================================================
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-hydro_rain_guard}
+      MYSQL_USER: ${DB_USER:-hydro}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change-me-local-only}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root-local-only}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root-local-only}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend-java
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-hydro_rain_guard}
+      DB_USER: ${DB_USER:-hydro}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me-local-only}
+      AI_SERVICE_URL: http://ai-service:8000
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key-change-me}
+      REPORT_STORAGE_DIR: /app/data/reports
+      DOCUMENT_STORAGE_DIR: /app/data/documents
+      REMEMBER_ME_KEY: ${REMEMBER_ME_KEY:-dev-remember-me-change-me}
+    ports:
+      - "8080:8080"
+    volumes:
+      - backend_data:/app/data
+
+  ai-service:
+    build: ./ai-service
+    environment:
+      JAVA_BACKEND_URL: http://backend:8080
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key-change-me}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-}
+      CHROMA_PERSIST_DIR: /app/data/chroma
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/app/data/chroma
+
+volumes:
+  mysql_data:
+  backend_data:
+  chroma_data:
