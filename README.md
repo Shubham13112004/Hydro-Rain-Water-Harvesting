@@ -17,7 +17,7 @@ rainfall analytics, Generative AI, RAG and an agentic planning workflow in **Pyt
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Reference inspection, architecture, project scaffold, MySQL schema + Flyway, DevOps skeleton | ✅ **Complete** |
-| 2 | Spring Boot auth, assessments, deterministic calculation engine, JUnit tests | 🔜 Next |
+| 2 | Spring Boot auth, assessments, deterministic calculation engine, JUnit tests | 🔄 **In progress** — calculation engine done (57 tests green); auth + persistence + UI next |
 | 3 | FastAPI rainfall analytics (Pandas/NumPy, CMAP grid, CSV ingestion) | 🔜 Planned |
 | 4 | LLM provider abstraction (Gemini/OpenAI), prompt framework, AI chat | 🔜 Planned |
 | 5 | RAG: LangChain + ChromaDB, ingestion, citations | 🔜 Planned |
@@ -100,6 +100,7 @@ cd ai-service  && pytest             # Python service tests
 ## 📚 Documentation
 
 - [Architecture](docs/ARCHITECTURE.md) · [Database schema](docs/DATABASE_SCHEMA.md)
+- [Calculation formula reference](docs/CALCULATIONS.md)
 - [Reference inspection report](docs/INSPECTION_REPORT.md)
 - API, AI workflow, RAG, agent design, evaluation, deployment and interview-prep docs are added
   in their respective phases (see status table).
